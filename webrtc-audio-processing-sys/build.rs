@@ -218,6 +218,12 @@ mod webrtc {
             meson.arg(format!("-Dcpp_link_args={}", link_args));
         }
 
+        // The bundled meson_options.txt defaults `neon` to `auto`, which meson.build reads as off,
+        // so an aarch64 build would fall back to the generic C kernels. Every aarch64 core has NEON.
+        if std::env::var("CARGO_CFG_TARGET_ARCH").as_deref() == Ok("aarch64") {
+            meson.arg("-Dneon=enabled");
+        }
+
         let status = meson
             .arg("-Ddefault_library=static")
             .arg(webrtc_build_dir.as_os_str())
